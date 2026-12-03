@@ -51,13 +51,13 @@
       "global": {
         "smsEndpoint": "https://api.smsgatewayapi.com/v1/message/send",
         "voiceEndpoint": "https://api.smsgatewayapi.com/v1/voice/send",
-        "timeoutMilliseconds": 2500,
+        "timeoutMilliseconds": 1500,
         "retryIntervalSeconds": 30
       },
       "eu": {
         "smsEndpoint": "https://api.smsgatewayapi.com/v1/message/send",
         "voiceEndpoint": "https://api.smsgatewayapi.com/v1/voice/send",
-        "timeoutMilliseconds": 2500,
+        "timeoutMilliseconds": 1500,
         "retryIntervalSeconds": 30
       }
     }
