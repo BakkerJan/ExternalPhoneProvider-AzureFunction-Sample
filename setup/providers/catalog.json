@@ -15,6 +15,16 @@
       "id": "infobip",
       "displayName": "Infobip",
       "file": "infobip.json"
+    },
+    {
+      "id": "twilio",
+      "displayName": "Twilio",
+      "file": "twilio.json"
+    },
+    {
+      "id": "smstools",
+      "displayName": "Smstools",
+      "file": "smstools.json"
     }
   ]
 }

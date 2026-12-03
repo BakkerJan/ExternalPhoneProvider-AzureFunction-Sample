@@ -1,0 +1,65 @@
+{
+  "deployment": {
+    "enabled": true,
+    "providerName": "Smstools",
+    "languages": [
+      "javascript"
+    ],
+    "supportedEndpointRegions": [
+      "global",
+      "eu"
+    ],
+    "authentication": {
+      "mode": "apiKey",
+      "identityKeyVaultSecretName": "smstools-client-id",
+      "keyVaultSecretName": "smstools-client-secret"
+    },
+    "environmentVariables": {
+      "SMSTOOLS_SMS_SENDER": {
+        "displayName": "Smstools SMS sender ID",
+        "description": "Approved alphanumeric sender (max 11 characters) or a numeric sender in +E.164 form. Required for SMS; the voice endpoint has no sender parameter.",
+        "source": "input",
+        "required": true,
+        "validation": {
+          "type": "pattern",
+          "pattern": "^(?:[+][0-9]{1,14}|(?=.{1,11}$)[0-9 ]*[A-Za-z][A-Za-z0-9 ]*)$"
+        }
+      },
+      "SMSTOOLS_VOICE_LANGUAGE": {
+        "displayName": "Smstools default voice language",
+        "description": "Fallback text-to-speech language used when Entra sends no locale or an unsupported one.",
+        "source": "input",
+        "required": false,
+        "default": "en-GB",
+        "validation": {
+          "type": "pattern",
+          "pattern": "^[a-z]{2}-[A-Z]{2}$"
+        }
+      },
+      "SMSTOOLS_VOICE_GENDER": {
+        "displayName": "Smstools voice gender",
+        "description": "Optional text-to-speech voice gender. Omit to use the provider default.",
+        "source": "input",
+        "required": false,
+        "validation": {
+          "type": "pattern",
+          "pattern": "^(?:Female|Male)$"
+        }
+      }
+    },
+    "routes": {
+      "global": {
+        "smsEndpoint": "https://api.smsgatewayapi.com/v1/message/send",
+        "voiceEndpoint": "https://api.smsgatewayapi.com/v1/voice/send",
+        "timeoutMilliseconds": 1500,
+        "retryIntervalSeconds": 30
+      },
+      "eu": {
+        "smsEndpoint": "https://api.smsgatewayapi.com/v1/message/send",
+        "voiceEndpoint": "https://api.smsgatewayapi.com/v1/voice/send",
+        "timeoutMilliseconds": 1500,
+        "retryIntervalSeconds": 30
+      }
+    }
+  }
+}
