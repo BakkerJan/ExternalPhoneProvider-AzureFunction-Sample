@@ -1,9 +1,22 @@
 name: Function ZIPs
 
 on:
+  # Unfiltered: every pull request still builds and verifies all three ZIPs.
   pull_request:
+  # Filtered: a push only publishes a release when it can change an archive.
+  # The verify step also calls Assert-EppArchive from setup/support/Epp.Setup.psm1,
+  # which is deliberately absent here: Packages.Tests.ps1 covers it on every push
+  # through CI. Use workflow_dispatch to force a release.
   push:
     branches: [main, byot]
+    paths:
+      - 'javascript/**'
+      - 'dotnet/**'
+      - 'python/**'
+      - 'package-javascript.ps1'
+      - 'package-dotnet.ps1'
+      - 'package-python.ps1'
+      - '.github/workflows/packages.yml'
   workflow_dispatch:
 
 permissions:
