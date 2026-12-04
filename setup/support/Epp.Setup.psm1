@@ -523,6 +523,9 @@ function Get-EppProviderEnvironment {
             elseif ($field.Contains('default') -and ($NonInteractive -or -not $field['required'])) { $field['default'] }
             else { $null }
         if ($null -eq $value -and $field['required'] -and $NonInteractive) { throw "Provider environment setting '$name' is required in noninteractive mode." }
+        if ($null -eq $value -and $field['required'] -and $field.Contains('description')) {
+            Write-Host "  $($field['description'])" -ForegroundColor DarkGray
+        }
         while ($null -eq $value -and $field['required']) {
             $prompt = $field['displayName']
             if ($field.Contains('default')) { $prompt += " [$($field['default'])]" }

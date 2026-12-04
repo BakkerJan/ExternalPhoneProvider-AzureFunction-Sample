@@ -12,6 +12,7 @@
     "environmentVariables": {
       "TWILIO_VERIFY_SERVICE_SID": {
         "displayName": "Twilio Verify Service SID",
+        "description": "From the Twilio console under Verify, Services. Starts with VA followed by 32 hex characters.",
         "source": "input",
         "required": true,
         "validation": { "type": "pattern", "pattern": "^VA[0-9a-fA-F]{32}$" }

@@ -16,8 +16,8 @@
     },
     "environmentVariables": {
       "SMSTOOLS_SMS_SENDER": {
-        "displayName": "Smstools SMS sender ID",
-        "description": "Approved alphanumeric sender (max 11 characters) or a numeric sender in +E.164 form. Required for SMS; the voice endpoint has no sender parameter.",
+        "displayName": "Smstools sender name",
+        "description": "Must already exist under Manage senders in your Smstools dashboard. Use an approved alphanumeric name (max 11 characters) or a number in +E.164 form. SMS only; the voice endpoint has no sender parameter.",
         "source": "input",
         "required": true,
         "validation": {
