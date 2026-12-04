@@ -89,8 +89,8 @@
   <rect x="1504" y="317" width="228" height="125" rx="7" class="card"/>
   <use href="#api" x="1524" y="361" width="32" height="32"/>
   <text x="1572" y="353" class="name">Provider API</text>
-  <text x="1572" y="381" class="detail">Infobip, Soprano,</text>
-  <text x="1572" y="405" class="detail">or Telesign</text>
+  <text x="1572" y="381" class="detail">Any SMS or voice</text>
+  <text x="1572" y="405" class="detail">provider you use</text>
 
   <path d="M284 365H400" class="request"/><circle cx="342" cy="365" r="13" fill="#266fc3" class="badge"/><text x="342" y="370" class="number">1</text>
   <path d="M630 380H765" class="request"/><circle cx="697" cy="380" r="13" fill="#266fc3" class="badge"/><text x="697" y="385" class="number">2</text>
