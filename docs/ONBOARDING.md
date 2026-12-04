@@ -66,17 +66,26 @@ explains the saved fields.
 <a id="provider-credential-names"></a>
 ## Provider authentication
 
-All three bundled providers use **OAuth client assertions through managed identity federation**.
-Setup configures the customer-side federation. The provider administrator must authorize the
-customer application and provider account.
+Infobip, Soprano, and Telesign use **OAuth client assertions through managed identity
+federation**. Setup configures the customer-side federation, and the provider administrator must
+authorize the customer application and provider account.
+
+Smstools and Twilio use **API keys**. Setup creates the Key Vault secrets as disabled
+placeholders and you supply the values, so these providers need no federation and no
+provider-side authorization of the customer application.
 
 | Provider | Profile used by setup | Confirm with the provider |
 | --- | --- | --- |
 | Infobip | [infobip.json](../setup/providers/infobip.json) | Account access to SMS, voice, the selected regional host, and provider-approved sender/caller ID |
+| Smstools | [smstools.json](../setup/providers/smstools.json) | Account access to SMS and voice, an API client ID and secret, a sender approved under Manage senders, and available credits |
 | Soprano | [soprano.json](../setup/providers/soprano.json) | Customer application authorization, account access, and enabled channels |
 | Telesign | [telesign.json](../setup/providers/telesign.json) | Customer application authorization, account access, and enabled channels |
+| Twilio | [twilio.json](../setup/providers/twilio.json) | A Verify service and its SID, an API key SID and secret, custom passcodes enabled on the service, and geographic permissions for the destination countries |
 
-The profiles include the token tenant, API application ID, scope, and channel URLs used by setup.
+The OAuth profiles include the token tenant, API application ID, scope, and channel URLs used by
+setup. The API-key profiles include the channel URLs and the names of the Key Vault secrets that
+hold the credentials. The OAuth authorization steps below apply only to Infobip, Soprano, and
+Telesign.
 
 <a id="oauth-provider-administrator-handoff"></a>
 ### Complete provider OAuth authorization
