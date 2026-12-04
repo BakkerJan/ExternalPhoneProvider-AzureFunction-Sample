@@ -4,27 +4,37 @@
     {
       "id": "telesign",
       "displayName": "Telesign",
-      "file": "telesign.json"
+      "file": "telesign.json",
+      "description": "Phone verification and SMS APIs",
+      "website": "https://www.telesign.com/"
     },
     {
       "id": "soprano",
       "displayName": "Soprano",
-      "file": "soprano.json"
+      "file": "soprano.json",
+      "description": "Enterprise messaging (CPaaS)",
+      "website": "https://sopranodesign.com/"
     },
     {
       "id": "infobip",
       "displayName": "Infobip",
-      "file": "infobip.json"
+      "file": "infobip.json",
+      "description": "Global SMS, voice, and messaging APIs",
+      "website": "https://www.infobip.com/"
     },
     {
       "id": "twilio",
       "displayName": "Twilio",
-      "file": "twilio.json"
+      "file": "twilio.json",
+      "description": "Global SMS and voice APIs",
+      "website": "https://www.twilio.com/"
     },
     {
       "id": "smstools",
       "displayName": "Smstools",
-      "file": "smstools.json"
+      "file": "smstools.json",
+      "description": "European SMS and voice gateway",
+      "website": "https://www.smstools.be/"
     }
   ]
 }

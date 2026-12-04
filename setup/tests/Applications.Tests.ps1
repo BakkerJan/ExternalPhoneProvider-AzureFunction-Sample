@@ -267,7 +267,7 @@ try {
             Assert ($script:ApplicationReads -eq 0 -and $script:RestrictionReads -eq 0) 'A planned new application has no existing Graph configuration to read.'
             Assert ($script:PlanInputs.NewApplicationDisplayName -ceq $script:ApplicationName -and -not $script:PlanInputs.ApplicationId) 'Carry the requested name, not a fake client ID, through preflight.'
             Assert ($script:PlanNames.keyVault -ceq 'unit-epp-kv-<app-id-hash>') 'Disclose pending names in the approval plan.'
-            Assert ($script:Messages -contains 'Provider names: Infobip, Smstools, Soprano, Telesign, Twilio') 'Offer all guided providers alphabetically for a new app.'
+            Assert ((($script:Messages -join "`n") -match '\[1\] Infobip[\s\S]*\[2\] Smstools[\s\S]*\[3\] Soprano[\s\S]*\[4\] Telesign[\s\S]*\[5\] Twilio')) 'Offer all guided providers, numbered alphabetically, for a new app.'
             Assert (($script:Messages -join "`n").Contains("Create '$script:ApplicationName' after approval")) 'Show the exact application creation action in the final plan.'
             Assert ($script:Answers.Count -eq 0 -and -not (Test-Path -LiteralPath $Directory)) 'Do not write deployment output before approval.'
         }
@@ -280,11 +280,11 @@ try {
             Assert ($script:Prompts -contains 'Application number or name [5]') 'Enter at the application picker must choose the displayed create-new default.'
             Assert ($script:PlanInputs.NewApplicationDisplayName -ceq 'EPP Application') 'Blank application names must accept the displayed default instead of canceling.'
             Assert ($script:Prompts -contains 'New application display name [EPP Application]') 'Display the application-name default without a cancellation hint.'
-            Assert (@($script:Prompts | Where-Object { $_ -ceq 'Provider name' }).Count -eq 3 -and
+            Assert (@($script:Prompts | Where-Object { $_ -ceq 'Provider number or name' }).Count -eq 3 -and
                 $script:Warnings.Count -eq 2) 'Blank provider input must prompt again until a provider is selected.'
             Assert ($script:Answers.Count -eq 0 -and $script:Creates -eq 0) 'Continue to the final approval without creating an app early.'
         }
-        Reset-TestState @('create', ('x' * 257), "bad`nname", $script:ApplicationName, '1', 'TELESIGN', 'No')
+        Reset-TestState @('create', ('x' * 257), "bad`nname", $script:ApplicationName, '99', 'TELESIGN', 'No')
         $null = Invoke-EppSetup @setup
         Assert ($script:Warnings.Count -eq 3 -and $script:Answers.Count -eq 0) 'Reprompt invalid names and provider numbers without selecting defaults.'
         Reset-TestState @('create', $script:ApplicationName, 'soprano', 'No')

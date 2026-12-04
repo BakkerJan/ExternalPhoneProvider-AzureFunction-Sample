@@ -77,6 +77,8 @@ function Select-EppOption {
     for ($index = 0; $index -lt $Entries.Count; $index++) {
         $label = if ($index -eq $defaultIndex) { ' (default)' } else { '' }
         Write-Host "  [$($index + 1)] $($Entries[$index]['displayName'])$label"
+        $detail = if ($Entries[$index] -is [Collections.IDictionary]) { [string]$Entries[$index]['detail'] } else { '' }
+        if ($detail) { Write-Host "      $detail" -ForegroundColor DarkGray }
     }
     if ($AllowCancel) { Write-Host '  [0] Cancel' }
     $prompt = "$displayName number or name"
@@ -179,6 +181,23 @@ function Get-EppProviderCatalog {
             -not $entry['displayName'] -or $entry['displayName'] -match '[\x00-\x1f]' -or $ids.ContainsKey($entry['id'])) {
             throw 'Provider catalog contains an invalid or duplicate entry.'
         }
+        foreach ($key in $entry.Keys) {
+            if ($key -cnotin @('id', 'displayName', 'file', 'description', 'website')) {
+                throw "Provider catalog entry '$($entry['id'])' has an unsupported key '$key'."
+            }
+        }
+        if ($entry.Contains('description') -and ($entry['description'] -isnot [string] -or
+            -not $entry['description'].Trim() -or $entry['description'].Length -gt 120 -or
+            $entry['description'] -match '[\x00-\x1f\x7f]')) {
+            throw "Provider catalog entry '$($entry['id'])' has an invalid description."
+        }
+        if ($entry.Contains('website')) {
+            try {
+                if ($entry['website'] -isnot [string]) { throw 'Use a string.' }
+                Assert-EppHttpsUrl $entry['website']
+            }
+            catch { throw "Provider catalog entry '$($entry['id'])' has an invalid website: $($_.Exception.Message)" }
+        }
         $ids[$entry['id']] = $true
     }
     return $entries
@@ -187,24 +206,21 @@ function Get-EppProviderCatalog {
 function Read-EppProviderName {
     param([object[]] $Entries, [string] $Provider, [switch] $NonInteractive)
 
-    $supplied = -not [string]::IsNullOrWhiteSpace($Provider)
-    if (-not $supplied -and $NonInteractive) { throw '-Provider is required in noninteractive mode.' }
-    while ($true) {
-        if (-not $supplied) {
-            Write-Host "Provider names: $(($Entries | ForEach-Object { $_['displayName'] } | Sort-Object) -join ', ')"
-            $Provider = [string](Read-Host 'Provider name')
-        }
+    if (-not [string]::IsNullOrWhiteSpace($Provider)) {
         $Provider = $Provider.Trim()
-        if (-not $Provider) {
-            Write-Warning 'A provider name is required. Choose one of the listed providers.'
-            continue
-        }
         $selected = @($Entries | Where-Object { $_['id'] -ieq $Provider -or $_['displayName'] -ieq $Provider })
         if ($selected.Count -eq 1) { return [string]$selected[0]['id'] }
-        $message = "Unknown provider '$Provider'. Supply a provider name, not a selection number."
-        if ($supplied) { throw $message }
-        Write-Warning $message
+        throw "Unknown provider '$Provider'. Supply a provider name, not a selection number."
     }
+    if ($NonInteractive) { throw '-Provider is required in noninteractive mode.' }
+    $options = @($Entries | Sort-Object { [string]$_['displayName'] } | ForEach-Object {
+        @{
+            id = [string]$_['id']; displayName = [string]$_['displayName']
+            detail = (@(@([string]$_['description'], [string]$_['website']) | Where-Object { $_ }) -join ' - ')
+        }
+    })
+    $selection = Select-EppOption -Entries $options -Name Provider
+    return [string]$selection['id']
 }
 
 function Get-EppProviderDefinition {
@@ -251,7 +267,7 @@ function Resolve-EppApplicationProvider {
         }
     }
     if (-not $configured.Count) {
-        Write-Host 'No supported provider is configured on this application. Enter a provider name; configuration is included in the deployment approval.'
+        Write-Host 'No supported provider is configured on this application. Choose a provider; configuration is included in the deployment approval.'
         return Read-EppProviderName -Entries $entries
     }
     if ($configured.Count -eq 1) {
@@ -263,7 +279,7 @@ function Resolve-EppApplicationProvider {
             Write-Warning 'Enter Yes or Y to use the configured provider, or No or N to cancel. Press Enter to cancel.'
         }
     }
-    Write-Host 'Multiple providers are configured on this application. Enter the provider name to use for this deployment.'
+    Write-Host 'Multiple providers are configured on this application. Choose the provider to use for this deployment.'
     return Read-EppProviderName -Entries $configured
 }
 

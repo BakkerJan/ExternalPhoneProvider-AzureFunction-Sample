@@ -116,18 +116,21 @@ try {
                 $script:Restriction = $restriction
                 $script:Application.SignInAudience = $audience
                 $selected = Resolve-EppApplicationProvider -Inputs (New-TestInputs) -AssetDirectory $script:AssetDirectory
-                Assert ($selected -ceq 'telesign' -and $script:Prompts[0] -ceq 'Provider name') 'No configuration must prompt for a provider name.'
+                Assert ($selected -ceq 'telesign' -and $script:Prompts[0] -ceq 'Provider number or name') 'No configuration must prompt for a provider choice.'
                 Assert (($script:Messages -join "`n").Contains('configuration is included in the deployment approval')) 'Do not configure an existing app before deployment approval.'
-                Assert ($script:Messages -contains 'Provider names: Infobip, Smstools, Soprano, Telesign, Twilio') 'List provider names alphabetically, independently of catalog order.'
+                Assert ((($script:Messages -join "`n") -match '\[1\] Infobip[\s\S]*\[2\] Smstools[\s\S]*\[3\] Soprano[\s\S]*\[4\] Telesign[\s\S]*\[5\] Twilio')) 'Number providers alphabetically, independently of catalog order.'
                 Assert ($script:Patches.Count -eq 0) 'Provider resolution is read-only.'
                 if ($audience -ceq 'AzureADMyOrg') {
                     Assert ($script:RestrictionReads -eq 0) 'Choosing a provider for a single-tenant app must not require beta audience restrictions.'
                 }
             }
         }
-        Reset-TestState @('1', 'soprano')
-        Assert ((Resolve-EppApplicationProvider -Inputs (New-TestInputs) -AssetDirectory $script:AssetDirectory) -ceq 'soprano') 'Reject a provider number, then accept a name.'
-        Assert ($script:Warnings.Count -eq 1 -and -not (($script:Messages -join "`n") -match '\[\d+\]')) 'Do not number or rank provider choices.'
+        Reset-TestState @('1')
+        Assert ((Resolve-EppApplicationProvider -Inputs (New-TestInputs) -AssetDirectory $script:AssetDirectory) -ceq 'infobip') 'Accept a selection number from the numbered provider list.'
+        Assert ($script:Warnings.Count -eq 0) 'A valid selection number must not warn.'
+        Reset-TestState @('9', 'soprano')
+        Assert ((Resolve-EppApplicationProvider -Inputs (New-TestInputs) -AssetDirectory $script:AssetDirectory) -ceq 'soprano') 'Reject an out-of-range selection number, then accept a name.'
+        Assert ($script:Warnings.Count -eq 1) 'An out-of-range selection number must warn and reprompt.'
         Reset-TestState @('', '  ', 'telesign')
         Assert ((Resolve-EppApplicationProvider -Inputs (New-TestInputs) -AssetDirectory $script:AssetDirectory) -ceq 'telesign') 'Blank provider input must prompt again, not cancel or select a default.'
         Assert ($script:Warnings.Count -eq 2 -and $script:Prompts.Count -eq 3 -and $script:Patches.Count -eq 0) 'Require a provider choice without changing application configuration.'
@@ -146,8 +149,8 @@ try {
         $script:Restriction = New-TestRestriction @($telesign.TenantId, $soprano.TenantId)
         $selected = Resolve-EppApplicationProvider -Inputs (New-TestInputs) -AssetDirectory $script:AssetDirectory
         Assert ($selected -ceq 'soprano' -and $script:Prompts.Count -eq 2 -and $script:Warnings.Count -eq 1 -and
-            $script:Prompts[0] -ceq 'Provider name') 'Require a name when choosing among multiple configured providers.'
-        Assert (-not (($script:Messages -join "`n") -match '\[\d+\]')) 'Configured providers must not be numbered.'
+            $script:Prompts[0] -ceq 'Provider number or name') 'Require a choice among multiple configured providers.'
+        Assert ((($script:Messages -join "`n") -match '\[1\] Soprano[\s\S]*\[2\] Telesign')) 'Number the configured providers alphabetically.'
         Reset-TestState @('Yes')
         $script:Application.SignInAudience = 'AzureADMultipleOrgs'
         $script:Restriction = New-TestRestriction @($infobip.TenantId)
