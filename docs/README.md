@@ -14,7 +14,7 @@
 ## Understand and develop
 
 - [Technical reference](../TECHNICAL.md)
-- [Infobip, Soprano, and Telesign](../TECHNICAL.md#built-in-providers)
+- [Infobip, Smstools, Soprano, Telesign, and Twilio](../TECHNICAL.md#built-in-providers)
 - [Send OTP API](CONTRACT.md)
 - [JavaScript implementation](../javascript/README.md)
 - [C# implementation](../dotnet/README.md)

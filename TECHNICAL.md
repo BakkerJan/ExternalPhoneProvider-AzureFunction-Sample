@@ -38,7 +38,7 @@ reference. See [setup details](setup/docs/README.md).
 
 Guided setup downloads and publishes the package automatically.
 For manual deployment, select a stable language release from
-[GitHub Releases](https://github.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/releases):
+[GitHub Releases](https://github.com/BakkerJan/ExternalPhoneProvider-AzureFunction-Sample/releases):
 
 | Runtime | Release tag | Package contents |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Run the selected script from the repository root:
 
 | Runtime | Prerequisites | Command | Output |
 | --- | --- | --- | --- |
-| JavaScript | PowerShell 7+, Node.js 20 or 22, npm | `.\package-javascript.ps1` | `artifacts/javascript/released-package.zip` |
+| JavaScript | PowerShell 7+, Node.js 22 or 26, npm | `.\package-javascript.ps1` | `artifacts/javascript/released-package.zip` |
 | C# | PowerShell 7+, .NET 10 SDK | `.\package-dotnet.ps1` | `artifacts/dotnet/released-package.zip` |
 | Python | Linux x64, PowerShell 7+, Python 3.11, pip | `.\package-python.ps1` | `artifacts/python/released-package.zip` |
 
@@ -141,7 +141,7 @@ Guided setup supplies these values. For local or manual deployment, start with
 | `FUNCTIONS_WORKER_RUNTIME` | `node`, `python`, or `dotnet-isolated` for local hosting and EP1. FC1 uses `functionAppConfig.runtime`. |
 | `EPP_DECRYPTION_KEY_PEM` | Local test PEM/base64 PEM, or a versioned Key Vault reference in Azure |
 | `EPP_ENCRYPTION_KEY_ID` | Optional expected JWE key ID for the advisory check |
-| `EPP_PROVIDER_NAME` | Registered adapter ID: bundled `infobip`, `soprano`, `telesign`, or a provider-fork adapter |
+| `EPP_PROVIDER_NAME` | Registered adapter ID: bundled `infobip`, `smstools`, `soprano`, `telesign`, `twilio`, or a provider-fork adapter |
 | `EPP_PROVIDER_AUTH_MODE` | `oauth` or `apiKey`, matching the adapter |
 | `EPP_PROVIDER_SMS_ENDPOINT` | Complete HTTPS SMS URL from the selected provider profile |
 | `EPP_PROVIDER_VOICE_ENDPOINT` | Complete HTTPS voice URL from the selected provider profile |
@@ -205,8 +205,11 @@ See [certificate renewal](setup/docs/README.md#encryption-certificate-lifecycle)
 
 ## Built-in providers
 
-All providers use complete channel URLs from their profiles and OAuth through managed identity
-federation. Provider authorization is completed separately from Azure deployment.
+Providers read their channel URLs from their profiles. Twilio is the exception: its profile
+supplies a base URL and the adapter appends the Verify path. Infobip, Soprano, and Telesign
+authenticate with OAuth through managed identity federation; Smstools and Twilio use API-key
+credentials held in Key Vault. Provider authorization is completed separately from Azure
+deployment.
 
 ### Infobip
 
@@ -220,6 +223,38 @@ to `Microsoft`. Like Telesign, voice paces the supplied `otp` and repeats the me
 The adapter recognizes `ACCEPTED`, `PENDING`, and `DELIVERED` as accepted outcomes on successful
 HTTP responses. See the [SMS API](https://www.infobip.com/docs/api/channels/sms/outbound-sms/send-message/send-sms-messages)
 and [voice API](https://www.infobip.com/docs/api/channels/voice/voice-message/voice-message-sending-operations/send-single-voice-tts).
+
+### Smstools
+
+The [Smstools profile](setup/providers/smstools.json) uses `api.smsgatewayapi.com` for both
+Global and EU routing, with `/v1/message/send` for SMS and `/v1/voice/send` for voice. The
+adapter authenticates with `X-Client-Id` and `X-Client-Secret` headers.
+
+Recipients must match `^\+[1-9][0-9]{1,14}$` and are sent as `to` in international form without
+the leading plus. `reference` carries the correlation ID, or the message ID when no correlation
+ID is supplied, truncated to 255 characters.
+
+SMS sends the Entra message verbatim as `message` and reads `sender` from `SMSTOOLS_SMS_SENDER`,
+which is required. The passcode never travels through the template parameter, because
+placeholders would rewrite the text the contract requires to be sent unchanged.
+
+The voice endpoint has no loop parameter, so the shared helper paces the supplied `otp` and
+repeats the sentence before text-to-speech receives it. `language` resolves the request locale
+against the locales the voice endpoint accepts: an exact match wins, then the first entry sharing
+the same base language, then `SMSTOOLS_VOICE_LANGUAGE`, then `en-GB`. `SMSTOOLS_VOICE_GENDER` is
+sent as `gender` when set.
+
+Responses carry no status field. Acceptance is the presence of `messageid`, or the first entry of
+`messageids` for a multi-recipient send. The `error` field is a number in some documented
+responses and a string in others; both are normalized before comparison.
+
+Code `131`, the recipient opt-out list, is the only code that maps to a provider block and
+endpoint `422`. Code `200`, "IP address is not allowed", is a deployment misconfiguration rather
+than a decision about the recipient, so it stays a failure. Errors arrive with 4xx statuses, so a
+block survives a non-2xx response and only an acceptance is downgraded when the transport reports
+failure. Undocumented codes still fail, but report `unrecognized_provider_status` so a
+provider-side change is visible in telemetry. See
+[error handling](https://www.smstools.be/en/sms-gateway-api/handling_errors).
 
 ### Soprano
 
@@ -249,6 +284,36 @@ When supplied, `riskContext.scenario` maps to `account_lifecycle_event` and `ipA
 The adapter recognizes status codes `200`, `203`, `290`, `291`, `292`, `100`, `101`, `102`, `103`,
 and `3001` as accepted on successful HTTP responses. Code `3072` maps to a provider block
 and endpoint `422`. Unknown or malformed statuses are failures.
+
+### Twilio
+
+The [Twilio profile](setup/providers/twilio.json) supplies `https://verify.twilio.com` as a base
+URL for both Global and EU routing; the adapter appends
+`/v2/Services/<TWILIO_VERIFY_SERVICE_SID>/Verifications`. The service SID must match
+`^VA[0-9a-fA-F]{32}$`. Requests are form-encoded and authenticate with Basic credentials built
+from the API key SID and its secret.
+
+This is the only adapter that targets Verify rather than a plain messaging API. Entra generates
+the passcode, so it is sent as `CustomCode` and must be 4 to 10 digits; Verify is never allowed
+to generate its own. `To` is the E.164 recipient and `Channel` is `sms` or `call`.
+
+`Locale` is set only when Verify supports it, from separate lists for SMS and voice. An
+unsupported locale is omitted so Verify selects the language from the recipient's country.
+Norwegian `no` and `nn` map to `nb`; Chinese resolves to `zh-CN` only for the simplified script
+and otherwise falls back to Verify's default. Voice sends `extension` as `SendDigits` after
+validating it against `[0-9A-DwW#*]`.
+
+`Tags` records `entra_byot_correlation_id` so a verification and its status events can be traced.
+Tags must not carry personal data, so the value is the correlation ID only when it is ID-shaped,
+and `unknown` otherwise.
+
+A verification is accepted when the response is successful, carries a `sid`, and reports status
+`pending`. The statuses `failed`, `canceled`, `expired`, `max_attempts_reached`, `deleted`, and
+`approved` are recognized as rejections. On a failed response, codes `60410` (Fraud Guard) and
+`60605` (Geo Permissions) map to a provider block and endpoint `422`. A successful response with no `sid`
+reports `missing_provider_message_id`. See the
+[Verification API](https://www.twilio.com/docs/verify/api/verification) and
+[supported languages](https://www.twilio.com/docs/verify/supported-languages).
 
 ## Production readiness
 
