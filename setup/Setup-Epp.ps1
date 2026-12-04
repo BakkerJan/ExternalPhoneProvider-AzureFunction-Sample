@@ -4,7 +4,8 @@
     Download the EPP deployment tools, collect settings, and review one deployment plan.
 .DESCRIPTION
     Download only this file. Supporting PowerShell, Bicep, and provider JSON files come from
-    the selected public GitHub repository (Azure-Samples by default).
+    the selected public GitHub repository (this fork by default; pass SourceRepository to
+    deploy the upstream Azure-Samples sample instead).
     Microsoft Graph operations reuse the Azure CLI user session through az ad and az rest.
     Interactive setup can select cached tenants, subscriptions, applications, and Azure regions,
     or create a dedicated app registration after final deployment approval.
@@ -20,7 +21,9 @@
     New applications use an alphabetized provider list and are created only after deployment approval.
     Required for unattended setup.
 .PARAMETER SourceRepository
-    Public GitHub owner/repository containing the setup files. Use with SourceRef to test a fork.
+    Public GitHub owner/repository containing the setup files. Defaults to this fork, which adds
+    the Smstools and Twilio providers. Pass Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample
+    for the upstream sample. Use with SourceRef to test any other fork.
 .PARAMETER PackageReleaseTag
     Optional exact stable epp-packages-<run>-<attempt>-<language> tag (javascript, dotnet, or python).
     By default, setup uses the latest stable CI release for the selected language; C# uses dotnet.
@@ -82,7 +85,7 @@ param(
     [string] $KeyVaultSubscriptionId,
     [string] $OutputDirectory = (Join-Path $PSScriptRoot 'epp-output'),
     [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$')]
-    [string] $SourceRepository = 'Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample',
+    [string] $SourceRepository = 'BakkerJan/ExternalPhoneProvider-AzureFunction-Sample',
     [string] $SourceRef = 'main',
     [string] $PackageReleaseTag,
     [ValidateNotNullOrEmpty()]

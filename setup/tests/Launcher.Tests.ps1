@@ -119,6 +119,14 @@ try {
         Assert-Cleanup
     }
 
+    $state.Repository = 'BakkerJan/ExternalPhoneProvider-AzureFunction-Sample'
+    Reset-TestState
+    $null = & $launcher @parameters -SourceRef $state.Revision
+    Assert ($state.SetupArguments.SourceRepository -ceq $state.Repository) 'A bare run must default to this fork, not upstream, or readers silently deploy the upstream providers.'
+    Assert ($state.Lookups -eq 0 -and $state.Requests.Count -eq $requiredAssets.Count) 'Download every required asset from the default repository.'
+    Assert-Cleanup
+    $state.Repository = 'Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample'
+
     foreach ($files in @(@('../escape.json'), @('Telesign.json'), @('telesign.json', 'telesign.json'))) {
         Reset-TestState
         $state.Catalog = @{
