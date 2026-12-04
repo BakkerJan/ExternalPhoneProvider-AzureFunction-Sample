@@ -82,7 +82,7 @@ test('sms request rejects a missing sender and a non-E.164 recipient', () => {
 test('voice request paces the passcode, carries no sender, and maps the locale', () => {
     const body = bodyOf(build({ channel: 'voice', env: {} }));
     // The voice endpoint has no loop parameter, so the text is paced and repeated.
-    assert.equal(body.message, 'Your code is 0, 0, 1, 2, 3, 4 Your code is 0, 0, 1, 2, 3, 4');
+    assert.equal(body.message, 'Your code is. 0. 0. 1. 2. 3. 4. Your code is. 0. 0. 1. 2. 3. 4.');
     assert.equal(body.language, 'nl-NL');
     assert.equal(body.sender, undefined);
     assert.equal(body.gender, undefined);

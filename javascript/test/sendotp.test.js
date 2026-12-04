@@ -867,7 +867,7 @@ test('Telesign strict integer status and explicit OTP pacing keep endpoint outco
         assert.equal(result.status, status);
         const sent = JSON.parse(fetchMock.mock.calls.at(-1).arguments[1].body);
         assert.equal(sent.message.text,
-            'Tenant 654321 code 0, 0, 1, 2, 3, 4. Tenant 654321 code 0, 0, 1, 2, 3, 4.');
+            'Tenant 654321 code. 0. 0. 1. 2. 3. 4. Tenant 654321 code. 0. 0. 1. 2. 3. 4.');
     }
 });
 
