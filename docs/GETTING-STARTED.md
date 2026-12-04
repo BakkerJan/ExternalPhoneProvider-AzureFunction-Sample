@@ -2,8 +2,9 @@
 
 [Documentation](README.md) | [Setup reference](../setup/docs/README.md) | [Troubleshooting](../setup/docs/Troubleshooting.md)
 
-Deploy one Azure Function endpoint that connects Microsoft Entra ID to **Infobip, Soprano, or
-Telesign** for SMS and voice. Complete these four steps in a test environment before live use.
+Deploy one Azure Function endpoint that connects Microsoft Entra ID to **Infobip, Smstools,
+Soprano, Telesign, or Twilio** for SMS and voice. Complete these four steps in a test
+environment before live use.
 
 ## 1. Get ready
 
@@ -31,7 +32,7 @@ Open PowerShell in a private working folder and download the launcher:
 
 ```powershell
 Invoke-WebRequest `
-    -Uri 'https://raw.githubusercontent.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/main/setup/Setup-Epp.ps1' `
+    -Uri 'https://raw.githubusercontent.com/BakkerJan/ExternalPhoneProvider-AzureFunction-Sample/main/setup/Setup-Epp.ps1' `
     -OutFile .\Setup-Epp.ps1
 ```
 
@@ -54,7 +55,7 @@ Complete the prompts:
 | Tenant and subscription | Select the customer environment prepared in Step 1. |
 | Application | Choose **Create a new application** and accept **EPP Application** or enter your own name. For a rerun, select the existing application. |
 | Azure region | Choose an available region that meets your organization's requirements. EU tenants receive EU Data Boundary recommendations. |
-| Provider | Enter **Infobip**, **Soprano**, or **Telesign**. |
+| Provider | Choose by number or name: **Infobip**, **Smstools**, **Soprano**, **Telesign**, or **Twilio**. |
 | Hosting plan | **FC1** is the default and can scale to zero. **EP1** maintains paid warm capacity. See [plan details](../setup/docs/README.md#service-plan-selection). |
 | Resource prefix | Use 2-8 lowercase letters or digits, starting with a letter. The default is `epp`. |
 

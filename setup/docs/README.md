@@ -90,7 +90,7 @@ Download the launcher into a private working folder:
 
 ```powershell
 Invoke-WebRequest `
-    -Uri 'https://raw.githubusercontent.com/Azure-Samples/ExternalPhoneProvider-AzureFunction-Sample/main/setup/Setup-Epp.ps1' `
+    -Uri 'https://raw.githubusercontent.com/BakkerJan/ExternalPhoneProvider-AzureFunction-Sample/main/setup/Setup-Epp.ps1' `
     -OutFile .\Setup-Epp.ps1
 ```
 
@@ -103,13 +103,13 @@ Review it, then run:
 1. Select the customer tenant and subscription.
 2. Choose **Create a new application**. For a rerun, select the existing application or enter its client ID.
 3. Choose an Azure region. Setup detects the tenant's EU or Global provider route.
-4. Enter or confirm the provider name: **Infobip**, **Soprano**, or **Telesign**.
+4. Choose the provider by number or name: **Infobip**, **Smstools**, **Soprano**, **Telesign**, or **Twilio**.
 5. Choose the hosting plan and resource prefix. JavaScript is the default runtime; use
    `-Language csharp` or `-Language python` to change it.
 6. Review [certificate handling](#encryption-certificate-selection) if the app has existing keys.
 7. Review the complete plan. Enter **Yes** or **Y** to deploy; **No**, **N**, or Enter cancels.
 
-Enter accepts a displayed menu default. Provider-name selection has no default.
+Enter accepts a displayed menu default. Provider selection has no default.
 Use **0** or **Cancel** where offered to stop a selection.
 
 The plan lists the resource names, provider URLs, source and package versions, permissions,
