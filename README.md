@@ -1,8 +1,9 @@
 # External phone provider Azure Functions sample
 
 This external phone provider (EPP) sample connects Microsoft Entra ID to a phone provider for
-SMS and voice one-time passwords (OTPs). It includes **Infobip, Soprano, and Telesign** adapters
-that use **OAuth through managed identity federation**.
+SMS and voice one-time passwords (OTPs). It includes **Infobip, Smstools, Soprano, Telesign, and
+Twilio** adapters: Infobip, Soprano, and Telesign use **OAuth through managed identity
+federation**, and Smstools and Twilio use **API keys**.
 
 Guided setup deploys one regional endpoint with one provider. Choose JavaScript, C#, or Python;
 JavaScript is the default.
